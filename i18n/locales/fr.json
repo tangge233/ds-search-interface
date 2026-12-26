@@ -33,8 +33,8 @@
     "submit": "Rechercher",
     "clear": "Effacer la requête",
     "completionHint": "↑↓ pour choisir · Tab pour insérer · Échap pour fermer",
-    "length": "{count} / 128 caractères",
-    "lengthOver": "{count} / 128 caractères — limite dépassée, impossible de lancer la recherche",
+    "length": "{count} / 10000 caractères",
+    "lengthOver": "{count} / 10000 caractères — limite dépassée, impossible de lancer la recherche",
     "countLabel": "Afficher",
     "countAria": "Nombre de résultats",
     "sortLabel": "Trier par",
@@ -46,7 +46,8 @@
     "advanced": "Générateur de requête",
     "resetTooltip": "Rétablir les valeurs par défaut enregistrées (les valeurs enregistrées restent inchangées)",
     "resetAria": "Rétablir les valeurs par défaut enregistrées",
-    "scopeHint": "Le nombre et « Texte intégral » s'appliquent à la prochaine recherche ; le tri et « Qualité uniquement » s'appliquent immédiatement. Les modifications ici durent jusqu'au rechargement de la page et ne sont jamais enregistrées dans vos réglages."
+    "scopeHint": "Le nombre et « Texte intégral » s'appliquent à la prochaine recherche ; le tri et « Qualité uniquement » s'appliquent immédiatement. Les modifications ici durent jusqu'au rechargement de la page et ne sont jamais enregistrées dans vos réglages.",
+    "typeLabel": "Type de recherche"
   },
   "preset": {
     "countOption": "{count} résultats",
@@ -59,6 +60,11 @@
       "center": "Centré, une colonne",
       "left": "Aligné à gauche, une colonne",
       "columns": "Plusieurs colonnes sur grand écran"
+    },
+    "type": {
+      "text": "Texte",
+      "textToImage": "Texte→Image",
+      "imageToImage": "Image→Image"
     }
   },
   "advanced": {
@@ -93,7 +99,7 @@
     "beforePlaceholder": "2026",
     "oriQuestion": "Question d'origine",
     "optional": "Facultatif",
-    "oriQuestionHelp": "128 caractères maximum ; aide le serveur à comprendre votre intention",
+    "oriQuestionHelp": "10000 caractères maximum ; aide le serveur à comprendre votre intention",
     "oriQuestionPlaceholder": "ex. : comment déployer vLLM en production ?",
     "localization": "IP de localisation",
     "localizationPlaceholder": "203.0.113.10"
@@ -107,7 +113,9 @@
     "emptyFiltered": "Aucun résultat ne correspond aux filtres actuels. Désactivez le filtrage local pour tout voir.",
     "emptySearch": "Essayez une autre formulation ou retirez les qualificatifs comme site: / after:.",
     "disableQualityFilter": "Désactiver « Qualité uniquement »",
-    "footer": "Résultats fournis par l'API DeepSeek Search. Cette page ne relaie ni ne stocke vos requêtes."
+    "footer": "Résultats fournis par l'API DeepSeek Search. Cette page ne relaie ni ne stocke vos requêtes.",
+    "loadingNoQuery": "Recherche d'images…",
+    "summaryNoQuery": "La recherche d'images a renvoyé {count} résultats"
   },
   "result": {
     "untitled": "(sans titre)",
@@ -128,7 +136,8 @@
     "hideContent": "Masquer le contenu",
     "copyFailed": "Échec de la copie",
     "copyFailedDescription": "Le navigateur a refusé l'accès au presse-papiers. Sélectionnez le texte et copiez-le manuellement.",
-    "copySummary": "Copier le résumé"
+    "copySummary": "Copier le résumé",
+    "contentLabelImage": "Contenu texte et images"
   },
   "syntax": {
     "listTitle": "Syntaxe de recherche prise en charge",
@@ -209,13 +218,13 @@
     "githubRepo": "Dépôt GitHub",
     "licenseLink": "Texte intégral de la licence MIT",
     "billingTitle": "Facturation",
-    "billingText": "5 CNY par 1 000 requêtes réussies ; seules les requêtes renvoyant des résultats sont facturées. « Vérifier la clé » ne déclenche pas de recherche et n'est pas facturé.",
+    "billingText": "Recherche textuelle et recherche d'images coûtent le même prix : 5 CNY par 1 000 requêtes réussies ; seules les requêtes renvoyant des résultats sont facturées. « Vérifier la clé » ne déclenche pas de recherche et n'est pas facturé.",
     "billingLink": "Documentation tarifaire DeepSeek",
     "rateTitle": "Limites de débit",
-    "rateText": "5 QPS par compte ; lorsque la limite est atteinte, la page vous invite à réessayer dans un instant.",
+    "rateText": "100 QPS par compte, partagés entre la recherche textuelle et la recherche d'images ; lorsque la limite est atteinte, la page vous invite à réessayer dans un instant.",
     "rateLink": "guide officiel de l'API",
     "dataTitle": "Destination des données",
-    "dataText": "Aucun backend interne : mis à part l'envoi de votre clé API et de votre requête au point de terminaison configuré, rien n'est envoyé ni stocké sur un autre serveur. L'option « Automatique » effectue une requête séparée vers myip.ipip.net, sans clé ni requête.",
+    "dataText": "Aucun backend interne : mis à part l'envoi de votre clé API et de votre requête (ainsi que de l'image de recherche pour la recherche d'images) au point de terminaison configuré, rien n'est envoyé ni stocké sur un autre serveur. L'option « Automatique » effectue une requête séparée vers myip.ipip.net, sans clé ni requête.",
     "dutyTitle": "Votre responsabilité",
     "dutyText": "Vous êtes responsable de la protection de votre clé API, des frais de votre compte et de l'utilisation des résultats. Respectez les conditions d'utilisation de DeepSeek et jugez vous-même si les résultats conviennent à votre usage.",
     "storageTitle": "Stockage local",
@@ -234,9 +243,13 @@
   "errors": {
     "validation": {
       "emptyQuery": "Saisissez une requête de recherche.",
-      "queryTooLong": "Les requêtes sont limitées à 128 caractères.",
-      "oriQuestionTooLong": "La question d'origine est limitée à 128 caractères.",
-      "localization": "L'IP de localisation n'est pas valide, par ex. 203.0.113.10 ou 2001:db8::1."
+      "queryTooLong": "Les requêtes sont limitées à 10000 caractères.",
+      "oriQuestionTooLong": "La question d'origine est limitée à 10000 caractères.",
+      "localization": "L'IP de localisation n'est pas valide, par ex. 203.0.113.10 ou 2001:db8::1.",
+      "imageSource": "Indiquez soit une URL d'image, soit un fichier image, mais pas les deux.",
+      "imageUrl": "L'URL de l'image doit être une URL HTTP(S) avec un hôte, sans nom d'utilisateur ni mot de passe, et au maximum 8192 caractères.",
+      "imageBase64": "Les données Base64 de l'image sont invalides ou dépassent 32 Mio une fois décodées.",
+      "imageRegion": "Les coordonnées de la zone doivent être entre 0 et 1, avec x_max > x_min et y_max > y_min."
     },
     "contract": {
       "missingResults": "La réponse n'a pas de champ results — elle ne provient peut-être pas de l'API Search.",
@@ -248,7 +261,7 @@
     "status": {
       "400": {
         "title": "Requête invalide",
-        "hint": "Vérifiez que la requête fait 1 à 128 caractères et que la syntaxe respecte la documentation."
+        "hint": "Vérifiez que la requête fait 1 à 10000 caractères et que la syntaxe respecte la documentation ; en recherche d'image, assurez-vous que l'image est accessible avec un format et une taille pris en charge ; un contenu refusé par la modération renvoie aussi 400."
       },
       "401": {
         "title": "Clé API invalide",
@@ -258,29 +271,25 @@
         "title": "Solde insuffisant",
         "hint": "La recherche coûte 5 CNY par 1 000 requêtes réussies. Rechargez puis réessayez."
       },
-      "403": {
-        "title": "Requête rejetée",
-        "hint": "La politique de sécurité de l'API a rejeté cette requête. Essayez une autre requête."
-      },
-      "404": {
-        "title": "Aucun contenu disponible",
-        "hint": "La ressource cible est indisponible. Ajustez la requête et réessayez."
-      },
       "408": {
         "title": "Délai de requête dépassé",
         "hint": "Attendez quelques secondes puis réessayez."
       },
       "413": {
         "title": "Charge utile trop volumineuse",
-        "hint": "Réduisez la requête et les options, puis réessayez."
+        "hint": "Réduisez la requête et les options, ou utilisez une image plus petite, puis réessayez (limite du corps de requête : 48 Mio)."
       },
       "429": {
         "title": "Trop de requêtes",
-        "hint": "La recherche est limitée à 5 QPS par compte. Patientez un instant puis relancez la recherche."
+        "hint": "La recherche est limitée à 100 QPS par compte. Patientez un instant puis relancez la recherche."
       },
       "500": {
         "title": "Erreur interne du serveur",
         "hint": "Réessayez dans un instant ; des échecs répétés indiquent un problème côté serveur."
+      },
+      "503": {
+        "title": "Le service de prétraitement d'images est surchargé",
+        "hint": "Réessayez dans un instant ; des échecs répétés indiquent que le service est surchargé."
       },
       "504": {
         "title": "Délai dépassé en amont",
@@ -307,5 +316,19 @@
     "autoDetecting": "Détection de votre IP publique…",
     "autoFailedKeep": "Impossible de détecter l'IP ; l'ancienne valeur est conservée.",
     "autoFailedNone": "Impossible de détecter l'IP ; les recherches n'incluront pas d'indication de région."
+  },
+  "image": {
+    "label": "Image de recherche",
+    "sourceUrl": "URL de l'image",
+    "sourceFile": "Téléverser une image",
+    "urlPlaceholder": "https://example.com/image.jpg",
+    "choose": "Choisir une image",
+    "clear": "Retirer l'image",
+    "help": "JPEG, PNG, GIF ou WebP ; jusqu'à 32 Mio, 10 à 8192 px par côté ; URL jusqu'à 8192 caractères.",
+    "unsupported": "Format d'image non pris en charge. Choisissez un fichier JPEG, PNG, GIF ou WebP.",
+    "tooLarge": "L'image ne doit pas dépasser 32 Mio.",
+    "readFailed": "Impossible de lire l'image. Sélectionnez-la à nouveau.",
+    "regionLabel": "Zone de recherche (facultatif)",
+    "regionHelp": "Faites glisser sur l'image téléversée pour sélectionner la zone de recherche ; sans sélection, toute l'image est utilisée. Cliquez sur l'image pour effacer la sélection."
   }
 }

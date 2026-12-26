@@ -33,8 +33,8 @@
     "submit": "Search",
     "clear": "Clear the query",
     "completionHint": "↑↓ to choose · Tab to insert · Esc to close",
-    "length": "{count} / 128 characters",
-    "lengthOver": "{count} / 128 characters — over the limit, cannot submit",
+    "length": "{count} / 10000 characters",
+    "lengthOver": "{count} / 10000 characters — over the limit, cannot submit",
     "countLabel": "Show",
     "countAria": "Number of results",
     "sortLabel": "Sort by",
@@ -46,7 +46,8 @@
     "advanced": "Query builder",
     "resetTooltip": "Restore the saved defaults (the saved values stay untouched)",
     "resetAria": "Restore saved defaults",
-    "scopeHint": "Count and “Full text” apply on the next search; sort and “Quality only” apply immediately. Changes here last until you reload and are never written to your settings."
+    "scopeHint": "Count and “Full text” apply on the next search; sort and “Quality only” apply immediately. Changes here last until you reload and are never written to your settings.",
+    "typeLabel": "Search type"
   },
   "preset": {
     "countOption": "{count} results",
@@ -59,6 +60,11 @@
       "center": "Centered, one column",
       "left": "Left-aligned, one column",
       "columns": "Multi-column on wide screens"
+    },
+    "type": {
+      "text": "Text",
+      "textToImage": "Text→Image",
+      "imageToImage": "Image→Image"
     }
   },
   "advanced": {
@@ -93,7 +99,7 @@
     "beforePlaceholder": "2026",
     "oriQuestion": "Original question",
     "optional": "Optional",
-    "oriQuestionHelp": "Up to 128 characters; helps the server understand your intent",
+    "oriQuestionHelp": "Up to 10000 characters; helps the server understand your intent",
     "oriQuestionPlaceholder": "e.g. how do I deploy vLLM in production?",
     "localization": "Localization IP",
     "localizationPlaceholder": "203.0.113.10"
@@ -107,7 +113,9 @@
     "emptyFiltered": "Nothing matches the current filters. Turn off local filtering to see everything.",
     "emptySearch": "Try different wording, or drop qualifiers like site: / after:.",
     "disableQualityFilter": "Turn off “Quality only”",
-    "footer": "Results from the DeepSeek Search API. This page does not proxy or store your requests."
+    "footer": "Results from the DeepSeek Search API. This page does not proxy or store your requests.",
+    "loadingNoQuery": "Searching images…",
+    "summaryNoQuery": "Image search returned {count} results"
   },
   "result": {
     "untitled": "(untitled)",
@@ -128,7 +136,8 @@
     "hideContent": "Hide content",
     "copyFailed": "Copy failed",
     "copyFailedDescription": "The browser denied clipboard access. Select the text and copy it manually.",
-    "copySummary": "Copy summary"
+    "copySummary": "Copy summary",
+    "contentLabelImage": "Text and image content"
   },
   "syntax": {
     "listTitle": "Supported search syntax",
@@ -209,13 +218,13 @@
     "githubRepo": "GitHub repository",
     "licenseLink": "Full MIT license",
     "billingTitle": "Billing",
-    "billingText": "CNY 5 per 1,000 successful requests; only requests that return results are billed. “Verify key” does not trigger a search and is not billed.",
+    "billingText": "Text and image search cost the same: CNY 5 per 1,000 successful requests; only requests that return results are billed. “Verify key” does not trigger a search and is not billed.",
     "billingLink": "DeepSeek pricing documentation",
     "rateTitle": "Rate limits",
-    "rateText": "5 QPS per account; when you hit the limit the page asks you to retry shortly.",
+    "rateText": "100 QPS per account, shared by text and image search; when you hit the limit the page asks you to retry shortly.",
     "rateLink": "official API guide",
     "dataTitle": "Where data goes",
-    "dataText": "No backend of our own: apart from sending your API key and query to the endpoint you configured, nothing is sent to or stored on any other server. The “Automatic” option makes a separate request to myip.ipip.net that carries neither your key nor your query.",
+    "dataText": "No backend of our own: apart from sending your API key and query (plus the query image for image search) to the endpoint you configured, nothing is sent to or stored on any other server. The “Automatic” option makes a separate request to myip.ipip.net that carries neither your key nor your query.",
     "dutyTitle": "Your responsibility",
     "dutyText": "You are responsible for safeguarding your API key, for account charges and for how you use the results. Follow the DeepSeek terms of service and judge for yourself whether results fit your scenario.",
     "storageTitle": "Local storage",
@@ -234,9 +243,13 @@
   "errors": {
     "validation": {
       "emptyQuery": "Enter a search query.",
-      "queryTooLong": "Queries are limited to 128 characters.",
-      "oriQuestionTooLong": "The original question is limited to 128 characters.",
-      "localization": "The localization IP is not a valid address, e.g. 203.0.113.10 or 2001:db8::1."
+      "queryTooLong": "Queries are limited to 10000 characters.",
+      "oriQuestionTooLong": "The original question is limited to 10000 characters.",
+      "localization": "The localization IP is not a valid address, e.g. 203.0.113.10 or 2001:db8::1.",
+      "imageSource": "Provide either an image URL or an image file, not both.",
+      "imageUrl": "The image URL must be an HTTP(S) URL with a host, no username or password, and at most 8192 characters.",
+      "imageBase64": "The image Base64 data is invalid or exceeds 32 MiB when decoded.",
+      "imageRegion": "Region coordinates must be between 0 and 1, with x_max greater than x_min and y_max greater than y_min."
     },
     "contract": {
       "missingResults": "The response has no results field — it may not come from the Search API.",
@@ -248,7 +261,7 @@
     "status": {
       "400": {
         "title": "Invalid request",
-        "hint": "Check that the query is 1–128 characters and the syntax follows the docs."
+        "hint": "Check that the query is 1–10000 characters and follows the documented syntax; for image search, make sure the image is reachable with a supported format and size; failed content moderation also returns 400."
       },
       "401": {
         "title": "Invalid API key",
@@ -258,29 +271,25 @@
         "title": "Insufficient balance",
         "hint": "Search bills CNY 5 per 1,000 successful requests. Top up and retry."
       },
-      "403": {
-        "title": "Request rejected",
-        "hint": "The API’s safety policy rejected this request. Try a different query."
-      },
-      "404": {
-        "title": "No content available",
-        "hint": "The target resource is unavailable. Adjust the query and retry."
-      },
       "408": {
         "title": "Request timed out",
         "hint": "Wait a few seconds and retry."
       },
       "413": {
         "title": "Payload too large",
-        "hint": "Trim the query and options, then retry."
+        "hint": "Trim the query and options, or use a smaller image, then retry (request body limit 48 MiB)."
       },
       "429": {
         "title": "Too many requests",
-        "hint": "Search allows 5 QPS per account. Wait a moment and search again."
+        "hint": "Search allows 100 QPS per account. Wait a moment and search again."
       },
       "500": {
         "title": "Internal server error",
         "hint": "Retry after a moment; repeated failures point to a server-side problem."
+      },
+      "503": {
+        "title": "Image preprocessing is busy",
+        "hint": "Retry shortly; repeated failures mean the service is busy."
       },
       "504": {
         "title": "Upstream timeout",
@@ -307,5 +316,19 @@
     "autoDetecting": "Detecting your public IP…",
     "autoFailedKeep": "Could not detect the IP; keeping the previous one.",
     "autoFailedNone": "Could not detect the IP; searches will not include a region hint."
+  },
+  "image": {
+    "label": "Query image",
+    "sourceUrl": "Image URL",
+    "sourceFile": "Upload image",
+    "urlPlaceholder": "https://example.com/image.jpg",
+    "choose": "Choose image",
+    "clear": "Remove image",
+    "help": "JPEG, PNG, GIF or WebP; up to 32 MiB, 10–8192 px per side; URLs up to 8192 characters.",
+    "unsupported": "Unsupported image format. Choose a JPEG, PNG, GIF or WebP file.",
+    "tooLarge": "The image cannot exceed 32 MiB.",
+    "readFailed": "Could not read the image. Choose it again.",
+    "regionLabel": "Search region (optional)",
+    "regionHelp": "Drag on the uploaded image to select the search region; leave it unselected to use the whole image. Click the image to clear the selection."
   }
 }

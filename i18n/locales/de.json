@@ -33,8 +33,8 @@
     "submit": "Suchen",
     "clear": "Suchbegriff löschen",
     "completionHint": "↑↓ auswählen · Tab einfügen · Esc schließen",
-    "length": "{count} / 128 Zeichen",
-    "lengthOver": "{count} / 128 Zeichen – Limit überschritten, Suche nicht möglich",
+    "length": "{count} / 10000 Zeichen",
+    "lengthOver": "{count} / 10000 Zeichen – Limit überschritten, Suche nicht möglich",
     "countLabel": "Anzeigen",
     "countAria": "Anzahl der Ergebnisse",
     "sortLabel": "Sortieren nach",
@@ -46,7 +46,8 @@
     "advanced": "Abfrage-Generator",
     "resetTooltip": "Gespeicherte Standardwerte wiederherstellen (die gespeicherten Werte bleiben unverändert)",
     "resetAria": "Gespeicherte Standardwerte wiederherstellen",
-    "scopeHint": "Anzahl und „Volltext“ gelten für die nächste Suche; Sortierung und „Nur hochwertige“ gelten sofort. Änderungen hier bleiben bis zum Neuladen der Seite erhalten und werden nie in Ihren Einstellungen gespeichert."
+    "scopeHint": "Anzahl und „Volltext“ gelten für die nächste Suche; Sortierung und „Nur hochwertige“ gelten sofort. Änderungen hier bleiben bis zum Neuladen der Seite erhalten und werden nie in Ihren Einstellungen gespeichert.",
+    "typeLabel": "Suchtyp"
   },
   "preset": {
     "countOption": "{count} Ergebnisse",
@@ -59,6 +60,11 @@
       "center": "Zentriert, eine Spalte",
       "left": "Linksbündig, eine Spalte",
       "columns": "Mehrere Spalten auf breiten Bildschirmen"
+    },
+    "type": {
+      "text": "Text",
+      "textToImage": "Text→Bild",
+      "imageToImage": "Bild→Bild"
     }
   },
   "advanced": {
@@ -93,7 +99,7 @@
     "beforePlaceholder": "2026",
     "oriQuestion": "Ursprüngliche Frage",
     "optional": "Optional",
-    "oriQuestionHelp": "Bis zu 128 Zeichen; hilft dem Server, Ihre Absicht zu verstehen",
+    "oriQuestionHelp": "Bis zu 10000 Zeichen; hilft dem Server, Ihre Absicht zu verstehen",
     "oriQuestionPlaceholder": "z. B. Wie stelle ich vLLM in der Produktion bereit?",
     "localization": "Lokalisierungs-IP",
     "localizationPlaceholder": "203.0.113.10"
@@ -107,7 +113,9 @@
     "emptyFiltered": "Nichts entspricht den aktuellen Filtern. Schalten Sie die lokale Filterung aus, um alles zu sehen.",
     "emptySearch": "Versuchen Sie eine andere Formulierung oder entfernen Sie Einschränkungen wie site: / after:.",
     "disableQualityFilter": "„Nur hochwertige“ ausschalten",
-    "footer": "Ergebnisse von der DeepSeek Search API. Diese Seite leitet Ihre Anfragen weder weiter noch speichert sie sie."
+    "footer": "Ergebnisse von der DeepSeek Search API. Diese Seite leitet Ihre Anfragen weder weiter noch speichert sie sie.",
+    "loadingNoQuery": "Bilder werden gesucht…",
+    "summaryNoQuery": "Bildsuche ergab {count} Ergebnisse"
   },
   "result": {
     "untitled": "(ohne Titel)",
@@ -128,7 +136,8 @@
     "hideContent": "Inhalt ausblenden",
     "copyFailed": "Kopieren fehlgeschlagen",
     "copyFailedDescription": "Der Browser hat den Zugriff auf die Zwischenablage verweigert. Markieren Sie den Text und kopieren Sie ihn manuell.",
-    "copySummary": "Zusammenfassung kopieren"
+    "copySummary": "Zusammenfassung kopieren",
+    "contentLabelImage": "Text- und Bildinhalt"
   },
   "syntax": {
     "listTitle": "Unterstützte Suchsyntax",
@@ -209,13 +218,13 @@
     "githubRepo": "GitHub-Repository",
     "licenseLink": "Vollständiger MIT-Lizenztext",
     "billingTitle": "Abrechnung",
-    "billingText": "5 CNY pro 1.000 erfolgreiche Anfragen; abgerechnet werden nur Anfragen, die Ergebnisse liefern. „Schlüssel prüfen“ löst keine Suche aus und wird nicht berechnet.",
+    "billingText": "Text- und Bildsuche kosten gleich viel: 5 CNY pro 1.000 erfolgreiche Anfragen; abgerechnet werden nur Anfragen, die Ergebnisse liefern. „Schlüssel prüfen“ löst keine Suche aus und wird nicht berechnet.",
     "billingLink": "DeepSeek-Preisinformationen",
     "rateTitle": "Ratenlimits",
-    "rateText": "5 QPS pro Konto; bei Erreichen des Limits werden Sie gebeten, es kurz darauf erneut zu versuchen.",
+    "rateText": "100 QPS pro Konto, gemeinsam für Text- und Bildsuche; bei Erreichen des Limits werden Sie gebeten, es kurz darauf erneut zu versuchen.",
     "rateLink": "offizielle API-Anleitung",
     "dataTitle": "Wohin Daten gehen",
-    "dataText": "Kein eigener Backend-Server: Außer dem Senden Ihres API-Schlüssels und Ihrer Anfrage an den konfigurierten Endpunkt werden keine Daten an andere Server gesendet oder dort gespeichert. Die Option „Automatisch“ sendet eine separate Anfrage an myip.ipip.net, die weder Ihren Schlüssel noch Ihre Anfrage enthält.",
+    "dataText": "Kein eigener Backend-Server: Außer dem Senden Ihres API-Schlüssels und Ihrer Anfrage (bei der Bildsuche samt Suchbild) an den konfigurierten Endpunkt werden keine Daten an andere Server gesendet oder dort gespeichert. Die Option „Automatisch“ sendet eine separate Anfrage an myip.ipip.net, die weder Ihren Schlüssel noch Ihre Anfrage enthält.",
     "dutyTitle": "Ihre Verantwortung",
     "dutyText": "Sie sind für den Schutz Ihres API-Schlüssels, die Kosten Ihres Kontos und die Verwendung der Ergebnisse verantwortlich. Befolgen Sie die Nutzungsbedingungen von DeepSeek und beurteilen Sie selbst, ob die Ergebnisse zu Ihrem Anwendungsfall passen.",
     "storageTitle": "Lokaler Speicher",
@@ -234,9 +243,13 @@
   "errors": {
     "validation": {
       "emptyQuery": "Geben Sie einen Suchbegriff ein.",
-      "queryTooLong": "Suchanfragen sind auf 128 Zeichen begrenzt.",
-      "oriQuestionTooLong": "Die ursprüngliche Frage ist auf 128 Zeichen begrenzt.",
-      "localization": "Die Lokalisierungs-IP ist keine gültige Adresse, z. B. 203.0.113.10 oder 2001:db8::1."
+      "queryTooLong": "Suchanfragen sind auf 10000 Zeichen begrenzt.",
+      "oriQuestionTooLong": "Die ursprüngliche Frage ist auf 10000 Zeichen begrenzt.",
+      "localization": "Die Lokalisierungs-IP ist keine gültige Adresse, z. B. 203.0.113.10 oder 2001:db8::1.",
+      "imageSource": "Geben Sie entweder eine Bild-URL oder eine Bilddatei an, nicht beides.",
+      "imageUrl": "Die Bild-URL muss eine HTTP(S)-URL mit Host sein, darf keinen Benutzernamen und kein Passwort enthalten und höchstens 8192 Zeichen lang sein.",
+      "imageBase64": "Die Base64-Bilddaten sind ungültig oder größer als 32 MiB nach dem Dekodieren.",
+      "imageRegion": "Bereichskoordinaten müssen zwischen 0 und 1 liegen, mit x_max > x_min und y_max > y_min."
     },
     "contract": {
       "missingResults": "Die Antwort enthält kein Feld results – sie stammt möglicherweise nicht von der Search API.",
@@ -248,7 +261,7 @@
     "status": {
       "400": {
         "title": "Ungültige Anfrage",
-        "hint": "Prüfen Sie, ob die Anfrage 1–128 Zeichen lang ist und die Syntax der Dokumentation entspricht."
+        "hint": "Prüfen Sie, ob die Anfrage 1–10000 Zeichen lang ist und die Syntax der Dokumentation entspricht; bei der Bildsuche muss das Bild erreichbar sein und ein unterstütztes Format sowie eine zulässige Größe haben; auch eine Ablehnung durch die Inhaltsmoderation liefert 400."
       },
       "401": {
         "title": "Ungültiger API-Schlüssel",
@@ -258,29 +271,25 @@
         "title": "Guthaben nicht ausreichend",
         "hint": "Die Suche kostet 5 CNY pro 1.000 erfolgreiche Anfragen. Laden Sie auf und versuchen Sie es erneut."
       },
-      "403": {
-        "title": "Anfrage abgelehnt",
-        "hint": "Die Sicherheitsrichtlinie der API hat diese Anfrage abgelehnt. Versuchen Sie einen anderen Suchbegriff."
-      },
-      "404": {
-        "title": "Kein Inhalt verfügbar",
-        "hint": "Die Zielressource ist nicht verfügbar. Passen Sie die Anfrage an und versuchen Sie es erneut."
-      },
       "408": {
         "title": "Zeitüberschreitung der Anfrage",
         "hint": "Warten Sie einige Sekunden und versuchen Sie es erneut."
       },
       "413": {
         "title": "Anfrage zu groß",
-        "hint": "Kürzen Sie Anfrage und Optionen und versuchen Sie es erneut."
+        "hint": "Kürzen Sie Anfrage und Optionen oder verwenden Sie ein kleineres Bild, und versuchen Sie es erneut (Anfragegrenze 48 MiB)."
       },
       "429": {
         "title": "Zu viele Anfragen",
-        "hint": "Die Suche erlaubt 5 QPS pro Konto. Warten Sie einen Moment und suchen Sie erneut."
+        "hint": "Die Suche erlaubt 100 QPS pro Konto. Warten Sie einen Moment und suchen Sie erneut."
       },
       "500": {
         "title": "Interner Serverfehler",
         "hint": "Versuchen Sie es gleich erneut; wiederholte Fehler deuten auf ein serverseitiges Problem hin."
+      },
+      "503": {
+        "title": "Die Bildvorverarbeitung ist ausgelastet",
+        "hint": "Versuchen Sie es bald erneut; wiederholte Fehler bedeuten, dass der Dienst ausgelastet ist."
       },
       "504": {
         "title": "Zeitüberschreitung vorgelagert",
@@ -307,5 +316,19 @@
     "autoDetecting": "Öffentliche IP wird ermittelt…",
     "autoFailedKeep": "IP konnte nicht ermittelt werden; der vorherige Wert bleibt erhalten.",
     "autoFailedNone": "IP konnte nicht ermittelt werden; die Suche enthält keinen Regionshinweis."
+  },
+  "image": {
+    "label": "Suchbild",
+    "sourceUrl": "Bild-URL",
+    "sourceFile": "Bild hochladen",
+    "urlPlaceholder": "https://example.com/image.jpg",
+    "choose": "Bild auswählen",
+    "clear": "Bild entfernen",
+    "help": "JPEG, PNG, GIF oder WebP; bis 32 MiB, 10–8192 px pro Seite; URLs bis 8192 Zeichen.",
+    "unsupported": "Nicht unterstütztes Bildformat. Wählen Sie eine JPEG-, PNG-, GIF- oder WebP-Datei.",
+    "tooLarge": "Das Bild darf höchstens 32 MiB groß sein.",
+    "readFailed": "Das Bild konnte nicht gelesen werden. Wählen Sie es erneut aus.",
+    "regionLabel": "Suchbereich (optional)",
+    "regionHelp": "Ziehen Sie auf dem hochgeladenen Bild, um den Suchbereich auszuwählen; ohne Auswahl wird das ganze Bild verwendet. Klicken Sie auf das Bild, um die Auswahl aufzuheben."
   }
 }

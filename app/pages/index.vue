@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import type { SearchType } from '~/types/search'
+import type { ImageQueryDraft } from '~/utils/image-input'
+import { emptyImageQueryDraft, hasImageQuery, imageDraftToInput } from '~/utils/image-input'
+
 /**
  * 搜索页：首屏与结果页共用一套状态。
  * 结果页所有控件（搜索框 + 选项行）都在同一列，控件区底部用 2px 分割线与结果分开；
  * 结果区布局（居中单列 / 靠左单列 / 宽屏多列）与搜索记录开关在设置弹窗里配置。
- * 查询词同步到 URL 的 ?q=，方便分享与刷新复现。
+ * 文本搜索的查询词同步到 URL 的 ?q=，方便分享与刷新复现；图片搜索不入 URL。
  */
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +29,14 @@ const {
 
 const query = ref('')
 const oriQuestion = ref('')
+const searchType = ref<SearchType>('text')
+const imageDraft = ref<ImageQueryDraft>(emptyImageQueryDraft())
 const settingsOpen = ref(false)
+
+/** 以图搜图可以只有图片、没有辅助文字；按钮据此决定是否允许空 query 提交。 */
+const hasImageInput = computed(
+  () => searchType.value === 'image_to_image' && hasImageQuery(imageDraft.value)
+)
 
 const heroField = useTemplateRef<{ focus: () => void } | null>('heroField')
 const resultField = useTemplateRef<{ focus: () => void } | null>('resultField')
@@ -70,15 +81,23 @@ const failureHint = computed(() =>
 
 async function submit() {
   const trimmed = query.value.trim()
-  if (!trimmed) return
+  if (!trimmed && !hasImageInput.value) return
 
   query.value = trimmed
   // 先固定 URL 再发请求：否则搜索途中点「返回首页」，旧请求结束后会把 ?q= 写回来。
-  router.replace({ query: { q: trimmed } })
-  await run(trimmed, oriQuestion.value)
+  // 图片搜索依赖图片输入，不能只靠 ?q= 复现，因此不写进地址栏。
+  if (searchType.value === 'text' && trimmed) router.replace({ query: { q: trimmed } })
+  else router.replace({ query: {} })
+  await run({
+    type: searchType.value,
+    query: trimmed,
+    oriQuestion: oriQuestion.value,
+    image: searchType.value === 'image_to_image' ? imageDraftToInput(imageDraft.value) : undefined
+  })
 }
 
 function searchWith(value: string) {
+  searchType.value = 'text'
   query.value = value
   submit()
 }
@@ -87,6 +106,8 @@ function resetAll() {
   clear()
   query.value = ''
   oriQuestion.value = ''
+  searchType.value = 'text'
+  imageDraft.value = emptyImageQueryDraft()
   router.replace({ query: {} })
   nextTick(() => heroField.value?.focus())
 }
@@ -148,11 +169,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <SearchField
             ref="heroField"
             v-model="query"
+            v-model:type="searchType"
             size="xl"
             autofocus
             :loading="status === 'loading'"
+            :allow-empty-query="hasImageInput"
+            :syntax-completion="searchType === 'text'"
             @submit="submit"
           />
+          <div v-if="searchType === 'image_to_image'" class="mt-3">
+            <ImageInputPanel v-model:image="imageDraft" />
+          </div>
           <p class="mt-2 text-left text-xs text-dimmed">
             {{ t('home.syntaxHint') }}
           </p>
@@ -205,8 +232,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <SearchField
           ref="resultField"
           v-model="query"
+          v-model:type="searchType"
           size="md"
           :loading="status === 'loading'"
+          :allow-empty-query="hasImageInput"
+          :syntax-completion="searchType === 'text'"
           @submit="submit"
         />
         <div class="mt-3">
@@ -218,12 +248,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
       </div>
 
+      <div v-if="searchType === 'image_to_image'" class="mt-4">
+        <ImageInputPanel v-model:image="imageDraft" />
+      </div>
+
       <section class="pt-5">
         <header class="flex flex-wrap items-baseline justify-between gap-2">
           <p class="text-sm text-muted">
-            <template v-if="status === 'loading'">{{ t('results.loading', { query: lastQuery }) }}</template>
+            <template v-if="status === 'loading'">
+              {{ lastQuery ? t('results.loading', { query: lastQuery }) : t('results.loadingNoQuery') }}
+            </template>
             <template v-else-if="status === 'success'">
-              {{ t('results.summary', { query: lastQuery, count: results.length }) }}<template v-if="hiddenCount">{{ t('results.hidden', { count: hiddenCount }) }}</template>
+              {{ lastQuery ? t('results.summary', { query: lastQuery, count: results.length }) : t('results.summaryNoQuery', { count: results.length }) }}<template v-if="hiddenCount">{{ t('results.hidden', { count: hiddenCount }) }}</template>
             </template>
           </p>
           <p v-if="status === 'success'" class="text-xs tabular-nums text-dimmed">

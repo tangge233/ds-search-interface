@@ -26,6 +26,14 @@ describe('describeSearchError', () => {
       retryable: true
     })
 
+    expect(describeSearchError(fetchError(503))).toMatchObject({
+      status: 503,
+      titleKey: 'errors.status.503.title',
+      hintKey: 'errors.status.503.hint',
+      detailKey: 'errors.statusDetailMissing',
+      retryable: true
+    })
+
     // 400 与 500 的可重试判断不同，且 500 属于已知状态码。
     expect(describeSearchError(fetchError(400)).retryable).toBe(false)
     expect(describeSearchError(fetchError(500)).retryable).toBe(true)

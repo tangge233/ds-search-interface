@@ -1,12 +1,20 @@
-import type { SearchRequest, SearchResultItem } from '~/types/search'
+import type { SearchRequest, SearchResultItem, SearchType } from '~/types/search'
+import type { ImageInput } from '~/utils/image-input'
 import type { SearchFailure } from '~/utils/search-error'
 
 export type SearchStatus = 'idle' | 'loading' | 'success' | 'error'
 
+export interface WebSearchParams {
+  type: SearchType
+  query: string
+  oriQuestion?: string
+  image?: ImageInput
+}
+
 /**
  * 一次搜索的完整生命周期：校验 → 请求 → 展示态。
  * 用 AbortController 保证「新搜索取代旧搜索」，避免慢响应覆盖新结果；
- * 不主动并发重试，因为 Search 接口是账号级 5 QPS 限速。
+ * 不主动并发重试，因为 Search 接口是账号级 100 QPS 限速（文本与图片搜索共用）。
  */
 export function useWebSearch() {
   const { prefs, queryOptions, hasApiKey } = useSearchSettings()
@@ -23,16 +31,18 @@ export function useWebSearch() {
   const visibleResults = computed(() => applyViewOptions(results.value, queryOptions))
   const hiddenCount = computed(() => results.value.length - visibleResults.value.length)
 
-  async function run(query: string, oriQuestion = '') {
+  async function run(params: WebSearchParams) {
     // 先取消在途请求：无论这次提交本身是否合法，旧请求都不该再有机会写状态。
     controller?.abort()
     controller = null
 
-    const trimmed = query.trim()
+    const trimmed = params.query.trim()
     const invalid = validateSearchInput({
+      type: params.type,
       query: trimmed,
-      oriQuestion,
-      localization: prefs.localization
+      oriQuestion: params.oriQuestion,
+      localization: prefs.localization,
+      image: params.image
     })
     if (invalid) {
       failure.value = {
@@ -68,21 +78,23 @@ export function useWebSearch() {
     failure.value = null
     lastQuery.value = trimmed
 
-    const body: SearchRequest = {
+    const body: SearchRequest = buildSearchRequest({
+      type: params.type,
       query: trimmed,
       count: queryOptions.count,
-      need_content: queryOptions.needContent,
-      // 可选字段留空时直接省略：文档里 null 与「未提供」等价。
-      ori_question: oriQuestion.trim() || undefined,
-      localization: prefs.localization.trim() || undefined
-    }
+      needContent: queryOptions.needContent,
+      oriQuestion: params.oriQuestion,
+      localization: prefs.localization,
+      image: params.image
+    })
 
     try {
       const response = await api.search(body, active.signal)
       results.value = response.results
       elapsedMs.value = Math.round(performance.now() - startedAt)
       status.value = 'success'
-      useSearchHistory().remember(trimmed)
+      // 历史只记录文本查询：记录项点击后按文本搜索重放，图片搜索无法仅凭文字复现。
+      if (params.type === 'text' && trimmed) useSearchHistory().remember(trimmed)
     } catch (error) {
       // 被新提交或 clear() 打断：丢弃这次的结果与错误，让最新状态决定界面。
       if (active.signal.aborted) return

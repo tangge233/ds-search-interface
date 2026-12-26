@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import type { SearchType } from '~/types/search'
 import type { SyntaxCompletion, SyntaxSuggestion } from '~/utils/query-syntax'
+import { QUERY_LENGTH_HINT_THRESHOLD, QUERY_MAX_LENGTH } from '~/utils/search-options'
 
 /**
  * 搜索输入框：hero 与结果页共用。
@@ -15,20 +17,29 @@ const props = withDefaults(
     /** 留空时用当前语言的默认占位符 */
     placeholder?: string
     autofocus?: boolean
+    /** 以图搜图只有图片、没有辅助文字时也允许提交 */
+    allowEmptyQuery?: boolean
+    /** 图片搜索不适用 site: 等文本语法，关闭补全 */
+    syntaxCompletion?: boolean
   }>(),
   {
     size: 'lg',
     loading: false,
     placeholder: '',
-    autofocus: false
+    autofocus: false,
+    allowEmptyQuery: false,
+    syntaxCompletion: true
   }
 )
 
 const { t } = useI18n()
+const { searchTypeItems } = usePresetItems()
 
 const emit = defineEmits<{ submit: [] }>()
 
 const query = defineModel<string>({ required: true })
+/** 搜索类型嵌在搜索框右侧：切换文本搜索 / 以文搜图 / 以图搜图。 */
+const searchType = defineModel<SearchType>('type', { required: true })
 
 const root = useTemplateRef<{ inputRef?: HTMLInputElement; $el?: HTMLElement } | null>('root')
 /** 补全面板的 id 前缀：listbox 与选项都要被 input 用 aria-controls / aria-activedescendant 指到。 */
@@ -45,7 +56,10 @@ function inputElement(): HTMLInputElement | null {
   return el instanceof HTMLInputElement ? el : null
 }
 
-const completion = computed<SyntaxCompletion>(() => completeQuery(query.value, caret.value))
+const completion = computed<SyntaxCompletion>(() => {
+  const result = completeQuery(query.value, caret.value)
+  return props.syntaxCompletion ? result : { token: result.token, items: [] }
+})
 /**
  * 空片段（默认面板）不预选候选：此时回车应提交搜索而不是插入运算符。
  * 片段里有内容说明用户正在写运算符或值，预选第一项，回车即补全——和 IDE 一致。
@@ -150,42 +164,56 @@ function highlight(item: SyntaxSuggestion) {
 <template>
   <form class="flex items-start gap-2" @submit.prevent="onSubmit">
     <div class="relative min-w-0 flex-1">
-      <UInput
-        ref="root"
-        v-model="query"
-        :size="size"
-        :loading="loading"
-        :placeholder="placeholderText"
-        icon="i-lucide-search"
-        class="w-full"
-        :ui="{ base: 'text-base' }"
-        role="combobox"
-        :aria-invalid="length > 128 || undefined"
-        :aria-expanded="open"
-        :aria-controls="open ? `${uid}-syntax` : undefined"
-        :aria-activedescendant="open && activeIndex >= 0 ? `${uid}-syntax-${activeIndex}` : undefined"
-        aria-autocomplete="list"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        @input="onInput"
-        @keydown="onKeydown"
-        @focus="onFocus"
-        @blur="onBlur"
-        @click="syncCaret"
-        @keyup="syncCaret"
-      >
-        <template v-if="query" #trailing>
-          <UButton
-            color="neutral"
-            variant="link"
+      <div class="flex w-full items-center rounded-md bg-default ring ring-inset ring-accented transition-shadow focus-within:ring-2 focus-within:ring-primary">
+        <UInput
+          ref="root"
+          v-model="query"
+          :size="size"
+          :loading="loading"
+          :placeholder="placeholderText"
+          icon="i-lucide-search"
+          variant="none"
+          class="min-w-0 flex-1"
+          :ui="{ base: 'text-base' }"
+          role="combobox"
+          :aria-invalid="length > QUERY_MAX_LENGTH || undefined"
+          :aria-expanded="open"
+          :aria-controls="open ? `${uid}-syntax` : undefined"
+          :aria-activedescendant="open && activeIndex >= 0 ? `${uid}-syntax-${activeIndex}` : undefined"
+          aria-autocomplete="list"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          @input="onInput"
+          @keydown="onKeydown"
+          @focus="onFocus"
+          @blur="onBlur"
+          @click="syncCaret"
+          @keyup="syncCaret"
+        >
+          <template v-if="query" #trailing>
+            <UButton
+              color="neutral"
+              variant="link"
+              size="sm"
+              icon="i-lucide-circle-x"
+              :aria-label="t('search.clear')"
+              @click="query = ''"
+            />
+          </template>
+        </UInput>
+
+        <div class="flex shrink-0 items-center border-s border-default pe-1.5 ps-1">
+          <USelect
+            v-model="searchType"
+            :items="searchTypeItems"
             size="sm"
-            icon="i-lucide-circle-x"
-            :aria-label="t('search.clear')"
-            @click="query = ''"
+            variant="ghost"
+            class="w-32 sm:w-36"
+            :aria-label="t('search.typeLabel')"
           />
-        </template>
-      </UInput>
+        </div>
+      </div>
 
       <!-- 语法提示面板。mousedown.prevent 保证点击候选不会先触发失焦。 -->
       <ul
@@ -220,14 +248,14 @@ function highlight(item: SyntaxSuggestion) {
       type="submit"
       :size="size"
       :loading="loading"
-      :disabled="!query.trim()"
+      :disabled="!query.trim() && !allowEmptyQuery"
       :label="t('search.submit')"
       icon="i-lucide-arrow-right"
     />
   </form>
 
   <!-- 只在接近上限时提示，避免常驻一行噪声。 -->
-  <p v-if="length > 96" class="mt-1.5 text-xs" :class="length > 128 ? 'text-error' : 'text-dimmed'">
-    {{ length > 128 ? t('search.lengthOver', { count: length }) : t('search.length', { count: length }) }}
+  <p v-if="length > QUERY_LENGTH_HINT_THRESHOLD" class="mt-1.5 text-xs" :class="length > QUERY_MAX_LENGTH ? 'text-error' : 'text-dimmed'">
+    {{ length > QUERY_MAX_LENGTH ? t('search.lengthOver', { count: length }) : t('search.length', { count: length }) }}
   </p>
 </template>

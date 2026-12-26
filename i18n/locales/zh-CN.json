@@ -33,8 +33,8 @@
     "submit": "搜索",
     "clear": "清空搜索词",
     "completionHint": "↑↓ 选择 · Tab 插入 · Esc 关闭",
-    "length": "{count} / 128 个字符",
-    "lengthOver": "{count} / 128 个字符，超出上限无法提交",
+    "length": "{count} / 10000 个字符",
+    "lengthOver": "{count} / 10000 个字符，超出上限无法提交",
     "countLabel": "条数",
     "countAria": "返回条数",
     "sortLabel": "排序",
@@ -46,7 +46,8 @@
     "advanced": "高级语法",
     "resetTooltip": "恢复为设置里的默认参数，不修改已保存的值",
     "resetAria": "恢复为已保存的默认参数",
-    "scopeHint": "条数与「返回正文」在下次搜索时生效；排序与「仅优质结果」立即生效。这里的改动只留到刷新页面为止，不会写进设置。"
+    "scopeHint": "条数与「返回正文」在下次搜索时生效；排序与「仅优质结果」立即生效。这里的改动只留到刷新页面为止，不会写进设置。",
+    "typeLabel": "搜索类型"
   },
   "preset": {
     "countOption": "{count} 条",
@@ -59,6 +60,11 @@
       "center": "居中单列",
       "left": "靠左单列",
       "columns": "宽屏多列"
+    },
+    "type": {
+      "text": "文本搜索",
+      "textToImage": "以文搜图",
+      "imageToImage": "以图搜图"
     }
   },
   "advanced": {
@@ -93,7 +99,7 @@
     "beforePlaceholder": "2026",
     "oriQuestion": "原始问题",
     "optional": "可选",
-    "oriQuestionHelp": "≤128 字符，帮助服务端理解搜索意图",
+    "oriQuestionHelp": "≤10000 字符，帮助服务端理解搜索意图",
     "oriQuestionPlaceholder": "例如：怎么在生产环境部署 vLLM？",
     "localization": "本地化 IP",
     "localizationPlaceholder": "1.1.1.1"
@@ -107,7 +113,9 @@
     "emptyFiltered": "当前筛选条件下没有结果，可关闭本地筛选后再看。",
     "emptySearch": "换个说法，或去掉 site: / after: 之类的限定词再试。",
     "disableQualityFilter": "关闭「仅优质结果」",
-    "footer": "服务提供来自 DeepSeek Search API。本站不代理、不存储请求，用户需要对自己的服务使用行为负责。"
+    "footer": "服务提供来自 DeepSeek Search API。本站不代理、不存储请求，用户需要对自己的服务使用行为负责。",
+    "loadingNoQuery": "正在搜索图片…",
+    "summaryNoQuery": "图片搜索返回 {count} 条"
   },
   "result": {
     "untitled": "（无标题）",
@@ -128,7 +136,8 @@
     "hideContent": "收起正文",
     "copyFailed": "复制失败",
     "copyFailedDescription": "浏览器未授予剪贴板权限，请手动选择文本复制",
-    "copySummary": "复制摘要"
+    "copySummary": "复制摘要",
+    "contentLabelImage": "图文正文"
   },
   "syntax": {
     "listTitle": "支持的搜索语法",
@@ -209,13 +218,13 @@
     "githubRepo": "GitHub 仓库",
     "licenseLink": "MIT 许可证全文",
     "billingTitle": "计费",
-    "billingText": "每 1000 次成功请求 5 元，只有返回结果的请求才计费。「校验凭据」不触发搜索，不计费。",
+    "billingText": "文本与图片搜索同价：每 1000 次成功请求 5 元，只有返回结果的请求才计费。「校验凭据」不触发搜索，不计费。",
     "billingLink": "DeepSeek 官方计费文档",
     "rateTitle": "限速",
-    "rateText": "账号级 5 QPS，触发限速时会提示稍后重试。",
+    "rateText": "账号级 100 QPS，文本与图片搜索共用，触发限速时会提示稍后重试。",
     "rateLink": "官方接口指南",
     "dataTitle": "数据流向",
-    "dataText": "没有自建服务端：除按配置把 API Key 与搜索词发送到你填写的 API 地址外，不向其它服务器发送或存储数据。选择「自动获取」时会请求 myip.ipip.net，该请求不携带 Key 与搜索词。",
+    "dataText": "没有自建服务端：除按配置把 API Key、搜索词（以及图片搜索时的查询图片）发送到你填写的 API 地址外，不向其它服务器发送或存储数据。选择「自动获取」时会请求 myip.ipip.net，该请求不携带 Key 与搜索词。",
     "dutyTitle": "使用责任",
     "dutyText": "API Key 的保管、账号费用以及结果的使用方式由使用者负责；请遵守 DeepSeek 服务条款，并自行判断结果是否适用。",
     "storageTitle": "本地存储",
@@ -234,9 +243,13 @@
   "errors": {
     "validation": {
       "emptyQuery": "请输入搜索词。",
-      "queryTooLong": "搜索词最多 128 个字符，请精简后重试。",
-      "oriQuestionTooLong": "原始问题最多 128 个字符。",
-      "localization": "本地化 IP 格式不正确，例如 203.0.113.10 或 2001:db8::1。"
+      "queryTooLong": "搜索词最多 10000 个字符，请精简后重试。",
+      "oriQuestionTooLong": "原始问题最多 10000 个字符。",
+      "localization": "本地化 IP 格式不正确，例如 203.0.113.10 或 2001:db8::1。",
+      "imageSource": "查询图片需要提供图片地址或上传图片，且只能二选一。",
+      "imageUrl": "图片地址必须是含主机名的 HTTP(S) URL，不能包含用户名或密码，且不超过 8192 字符。",
+      "imageBase64": "图片 Base64 数据无效，或解码后超过 32 MiB。",
+      "imageRegion": "搜索区域坐标需在 0～1 之间，且 x_max 大于 x_min、y_max 大于 y_min。"
     },
     "contract": {
       "missingResults": "响应缺少 results 字段，可能不是 Search 接口返回的数据。",
@@ -248,7 +261,7 @@
     "status": {
       "400": {
         "title": "请求不合法",
-        "hint": "检查搜索词是否为 1～128 字符、搜索语法是否符合文档写法。"
+        "hint": "检查搜索词是否为 1～10000 字符、语法是否符合文档；图片搜索时确认图片可访问且格式、尺寸符合要求；内容未通过审核也会返回 400。"
       },
       "401": {
         "title": "API Key 无效",
@@ -258,29 +271,25 @@
         "title": "账号余额不足",
         "hint": "Search 按成功请求计费（5 元 / 1000 次），充值后可直接重试。"
       },
-      "403": {
-        "title": "请求被拒绝",
-        "hint": "接口安全策略拒绝了本次请求，换个搜索词再试。"
-      },
-      "404": {
-        "title": "没有可用内容",
-        "hint": "目标资源不可用，调整搜索词后重试。"
-      },
       "408": {
         "title": "请求超时",
         "hint": "等待几秒后重试。"
       },
       "413": {
         "title": "请求体过大",
-        "hint": "精简搜索词与参数后重试。"
+        "hint": "精简搜索词与参数，或换一张更小的图片后重试（请求体上限 48 MiB）。"
       },
       "429": {
         "title": "请求过于频繁",
-        "hint": "Search 限速为每账号 5 QPS，稍等片刻再搜索。"
+        "hint": "Search 限速为每账号 100 QPS，稍等片刻再搜索。"
       },
       "500": {
         "title": "服务端内部错误",
         "hint": "等待后重试；持续失败说明服务端异常。"
+      },
+      "503": {
+        "title": "图片预处理服务繁忙",
+        "hint": "稍后重试；持续失败说明服务端繁忙。"
       },
       "504": {
         "title": "下游请求超时",
@@ -307,5 +316,19 @@
     "autoDetecting": "正在获取本机 IP…",
     "autoFailedKeep": "获取失败，沿用上次的 IP。",
     "autoFailedNone": "获取失败，本次搜索不指定地区。"
+  },
+  "image": {
+    "label": "查询图片",
+    "sourceUrl": "图片地址",
+    "sourceFile": "上传图片",
+    "urlPlaceholder": "https://example.com/image.jpg",
+    "choose": "选择图片",
+    "clear": "清除图片",
+    "help": "支持 JPEG、PNG、GIF、WebP；单张 ≤ 32 MiB，单边 10～8192 像素；地址 ≤ 8192 字符。",
+    "unsupported": "不支持该图片格式，请选择 JPEG、PNG、GIF 或 WebP。",
+    "tooLarge": "图片不能超过 32 MiB。",
+    "readFailed": "读取图片失败，请重新选择。",
+    "regionLabel": "搜索区域（可选）",
+    "regionHelp": "在上传的图片上按住拖动框选搜索区域；不框选则使用整张图片，点击图片可清除选区。"
   }
 }

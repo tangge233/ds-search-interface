@@ -1,4 +1,4 @@
-import type { SearchSortKey } from '~/types/search'
+import type { SearchSortKey, SearchType } from '~/types/search'
 
 /**
  * 搜索参数选项表。工具栏与设置弹窗共用同一份，避免两处标签各写一套后逐渐分叉。
@@ -15,6 +15,12 @@ export interface PresetOption<T> {
 
 /** 返回条数只需要数字：文案统一由 preset.countOption 插值生成。 */
 export const COUNT_OPTIONS = [10, 20, 30, 50]
+
+export const SEARCH_TYPE_OPTIONS: PresetOption<SearchType>[] = [
+  { value: 'text', labelKey: 'preset.type.text' },
+  { value: 'text_to_image', labelKey: 'preset.type.textToImage' },
+  { value: 'image_to_image', labelKey: 'preset.type.imageToImage' }
+]
 
 export const SORT_OPTIONS: PresetOption<SearchSortKey>[] = [
   { value: 'relevance', labelKey: 'preset.sort.relevance' },

@@ -44,12 +44,11 @@ const STATUS_GUIDE: Record<number, { retryable: boolean }> = {
   400: { retryable: false },
   401: { retryable: false },
   402: { retryable: false },
-  403: { retryable: false },
-  404: { retryable: false },
   408: { retryable: true },
   413: { retryable: false },
   429: { retryable: true },
   500: { retryable: true },
+  503: { retryable: true },
   504: { retryable: true }
 }
 

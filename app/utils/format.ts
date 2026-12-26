@@ -52,7 +52,7 @@ export function authorityMeta(authority: number): AuthorityLabel {
 }
 
 /**
- * 按 Unicode 码点计数。API 的 1～128 字符上限是按字符而非 UTF-16 单元计的，
+ * 按 Unicode 码点计数。API 的字符上限是按字符而非 UTF-16 单元计的，
  * 中文/emoji 用 String.length 会算多，所以这里显式展开码点。
  */
 export function countCharacters(value: string): number {

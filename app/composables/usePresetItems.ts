@@ -1,4 +1,12 @@
-import { COUNT_OPTIONS, LAYOUT_OPTIONS, LOCALE_MODE_OPTIONS, LOCALIZATION_MODE_OPTIONS, SORT_OPTIONS } from '~/utils/search-presets'
+import {
+  COUNT_OPTIONS,
+  LAYOUT_OPTIONS,
+  LOCALE_MODE_OPTIONS,
+  LOCALIZATION_MODE_OPTIONS,
+  SEARCH_TYPE_OPTIONS,
+  SORT_OPTIONS
+} from '~/utils/search-presets'
+import type { PresetOption } from '~/utils/search-presets'
 
 /**
  * 参数选项的展示文案。
@@ -8,19 +16,17 @@ import { COUNT_OPTIONS, LAYOUT_OPTIONS, LOCALE_MODE_OPTIONS, LOCALIZATION_MODE_O
 export function usePresetItems() {
   const { t } = useI18n()
 
+  const localize = <T>(options: readonly PresetOption<T>[]) =>
+    options.map(option => ({ value: option.value, label: t(option.labelKey) }))
+
   const countItems = computed(() =>
     COUNT_OPTIONS.map(value => ({ value, label: t('preset.countOption', { count: value }) }))
   )
-  const sortItems = computed(() => SORT_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) })))
-  const layoutItems = computed(() =>
-    LAYOUT_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))
-  )
-  const localizationModeItems = computed(() =>
-    LOCALIZATION_MODE_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))
-  )
-  const localeModeItems = computed(() =>
-    LOCALE_MODE_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))
-  )
+  const searchTypeItems = computed(() => localize(SEARCH_TYPE_OPTIONS))
+  const sortItems = computed(() => localize(SORT_OPTIONS))
+  const layoutItems = computed(() => localize(LAYOUT_OPTIONS))
+  const localizationModeItems = computed(() => localize(LOCALIZATION_MODE_OPTIONS))
+  const localeModeItems = computed(() => localize(LOCALE_MODE_OPTIONS))
 
-  return { countItems, sortItems, layoutItems, localizationModeItems, localeModeItems }
+  return { countItems, searchTypeItems, sortItems, layoutItems, localizationModeItems, localeModeItems }
 }
